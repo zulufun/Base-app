@@ -10,6 +10,8 @@ export function AccountProfilePage() {
         <p style={styles.row}><strong>Username:</strong> {user?.username ?? '-'}</p>
         <p style={styles.row}><strong>Họ tên:</strong> {user?.full_name ?? '-'}</p>
         <p style={styles.row}><strong>Email:</strong> {user?.email ?? '-'}</p>
+        <p style={styles.row}><strong>Mô tả:</strong> {user?.description ?? '-'}</p>
+        <p style={styles.row}><strong>Người tạo:</strong> {user?.created_by_name ?? '-'}</p>
         <p style={styles.row}><strong>Vai trò:</strong> {user?.role ?? '-'}</p>
       </div>
     </div>

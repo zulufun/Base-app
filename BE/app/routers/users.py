@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..models import User
 from ..auth import hash_password
-from ..schemas import UserCreate, UserUpdate, UserResponse
+from ..schemas import DeleteUserResponse, UserCreate, UserUpdate, UserResponse
 from ..dependencies import get_db, get_current_user, require_admin
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -26,7 +26,7 @@ def list_users(
 def create_user(
     payload: UserCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_admin),
+    current_user: User = Depends(require_admin),
 ):
     if db.query(User).filter(User.username == payload.username).first():
         raise HTTPException(status_code=400, detail="Username already exists")
@@ -37,8 +37,10 @@ def create_user(
         username=payload.username,
         full_name=payload.full_name,
         email=payload.email,
+        description=payload.description,
         role=payload.role,
         is_active=payload.is_active,
+        created_by_name=current_user.full_name or current_user.username,
         hashed_password=hash_password(payload.password),
     )
     db.add(user)
@@ -78,7 +80,7 @@ def update_user(
     return user
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}", response_model=DeleteUserResponse)
 def delete_user(
     user_id: int,
     db: Session = Depends(get_db),
@@ -89,5 +91,10 @@ def delete_user(
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
+    deleted_user_data = UserResponse.model_validate(user)
     db.delete(user)
     db.commit()
+    return {
+        "message": f"Deleted user by {current_user.full_name or current_user.username}",
+        "deleted_user": deleted_user_data,
+    }

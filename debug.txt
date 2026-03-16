@@ -1,0 +1,3 @@
+docker compose -f .\docker-compose.dev.yml build --no-cache fe
+docker compose -f .\docker-compose.dev.yml up -d --force-recreate fe
+docker compose -f .\docker-compose.dev.yml logs fe

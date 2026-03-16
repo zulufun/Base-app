@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.0
-    container_name: phuc-mysql-prod
+    container_name: mysql-prod
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-root-password}
@@ -23,7 +23,7 @@ services:
     build:
       context: ./BE
       dockerfile: Dockerfile
-    container_name: phuc-be-prod
+    container_name:  be-prod
     restart: unless-stopped
     env_file:
       - ./BE/.env
@@ -47,7 +47,7 @@ services:
     build:
       context: ./fe
       dockerfile: Dockerfile.prod
-    container_name: phuc-fe-prod
+    container_name: fe-prod
     restart: unless-stopped
     depends_on:
       - be
@@ -56,7 +56,7 @@ services:
 
   nginx:
     image: nginx:1.27-alpine
-    container_name: phuc-nginx-prod
+    container_name: nginx-prod
     restart: unless-stopped
     depends_on:
       - fe

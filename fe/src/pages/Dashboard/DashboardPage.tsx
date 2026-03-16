@@ -7,6 +7,7 @@ const EMPTY_FORM = {
   username: '',
   full_name: '',
   email: '',
+  description: '',
   role: 'user' as 'admin' | 'user',
   is_active: true,
   password: '',
@@ -54,6 +55,7 @@ export function DashboardPage() {
       username: u.username,
       full_name: u.full_name ?? '',
       email: u.email ?? '',
+      description: u.description ?? '',
       role: u.role,
       is_active: u.is_active,
       password: '',
@@ -74,6 +76,7 @@ export function DashboardPage() {
         const update: UserUpdate = {
           full_name: form.full_name || null,
           email: form.email || null,
+          description: form.description || null,
           role: form.role,
           is_active: form.is_active,
           ...(form.password ? { password: form.password } : {}),
@@ -84,6 +87,7 @@ export function DashboardPage() {
           username: form.username.trim(),
           full_name: form.full_name || null,
           email: form.email || null,
+          description: form.description || null,
           role: form.role,
           is_active: form.is_active,
           password: form.password,
@@ -128,7 +132,7 @@ export function DashboardPage() {
           <table style={s.table}>
             <thead>
               <tr>
-                {['ID', 'Username', 'Full Name', 'Email', 'Role', 'Status', 'Created At'].map((h) => (
+                {['ID', 'Username', 'Full Name', 'Email', 'Description', 'Created By', 'Role', 'Status', 'Created At'].map((h) => (
                   <th key={h} style={s.th}>{h}</th>
                 ))}
                 {isAdmin && <th style={s.th}>Actions</th>}
@@ -141,6 +145,8 @@ export function DashboardPage() {
                   <td style={s.td}><strong>{u.username}</strong></td>
                   <td style={s.td}>{u.full_name ?? '—'}</td>
                   <td style={s.td}>{u.email ?? '—'}</td>
+                  <td style={{ ...s.td, ...s.descriptionCell }}>{u.description ?? '—'}</td>
+                  <td style={s.td}>{u.created_by_name ?? '—'}</td>
                   <td style={s.td}>
                     <span style={u.role === 'admin' ? s.badgeAdmin : s.badgeUser}>{u.role}</span>
                   </td>
@@ -168,7 +174,7 @@ export function DashboardPage() {
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={isAdmin ? 8 : 7} style={{ ...s.td, textAlign: 'center', color: '#888' }}>
+                  <td colSpan={isAdmin ? 10 : 9} style={{ ...s.td, textAlign: 'center', color: '#888' }}>
                     No users found
                   </td>
                 </tr>
@@ -210,6 +216,15 @@ export function DashboardPage() {
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </label>
+              <label style={s.formField}>
+                <span style={s.label}>Description</span>
+                <textarea
+                  style={{ ...s.input, ...s.textarea }}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  rows={3}
                 />
               </label>
               <label style={s.formField}>
@@ -271,6 +286,7 @@ const s: Record<string, React.CSSProperties> = {
   th: { background: '#f8f9fa', padding: '13px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 700, color: '#555', textTransform: 'uppercase', letterSpacing: '0.5px', borderBottom: '2px solid #e8e8e8' },
   tr: { borderBottom: '1px solid #f0f0f0', transition: 'background 0.15s' },
   td: { padding: '13px 16px', fontSize: '14px', verticalAlign: 'middle', color: '#333' },
+  descriptionCell: { minWidth: '220px', whiteSpace: 'pre-wrap', wordBreak: 'break-word' },
   badgeAdmin: { background: '#4f46e5', color: '#fff', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 600 },
   badgeUser: { background: '#e0e7ff', color: '#4338ca', padding: '3px 10px', borderRadius: '12px', fontSize: '11px', fontWeight: 600 },
   badgeActive: { background: '#dcfce7', color: '#15803d', padding: '3px 10px', borderRadius: '12px', fontSize: '11px' },
@@ -286,5 +302,6 @@ const s: Record<string, React.CSSProperties> = {
   formField: { display: 'flex', flexDirection: 'column', gap: '5px' },
   label: { fontSize: '13px', fontWeight: 500, color: '#444' },
   input: { padding: '9px 12px', border: '1px solid #d9d9d9', borderRadius: '6px', fontSize: '14px', background: '#fff', outline: 'none' },
+  textarea: { resize: 'vertical', minHeight: '88px', fontFamily: 'inherit' },
   modalActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '28px' },
 };
